@@ -1,5 +1,6 @@
 "use client";
 import { useSync } from "@/components/SyncProvider";
+import { safeNextPath } from "@/lib/safe-next";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -27,7 +28,8 @@ export default function RegisterPage() {
         return;
       }
 
-      window.location.href = "/kitchen";
+      const params = new URLSearchParams(window.location.search);
+      window.location.href = safeNextPath(params.get("next"), "/kitchen");
     } catch {
       setBusy(false);
       setErr("تعذّر الاتصال. جرّب مرة تانية.");

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { creatorById, formatViews, ytWatchUrl } from "@/lib/data";
 import { VideoEmbed, SaveButton } from "@/components/ui";
+import { ReelBar } from "@/components/ReelEngagement";
 
 export async function generateStaticParams() {
   return (await getCatalog())
@@ -54,6 +55,7 @@ export default async function WatchPage({
         vertical
         embeddable={s.embeddable}
       />
+      <ReelBar slug={r.slug} title={r.title} />
       <div className="action-row" style={{ justifyContent: "center" }}>
         <SaveButton slug={r.slug} big />
         <Link className="btn btn-primary" href={`/recipes/${r.slug}`}>
