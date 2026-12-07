@@ -1,6 +1,7 @@
 "use client";
 import { useSync } from "@/components/SyncProvider";
-import { useState } from "react";
+import { safeNextPath } from "@/lib/safe-next";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export default function LoginPage() {
@@ -9,6 +10,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [nextSearch, setNextSearch] = useState("");
+  useEffect(() => {
+    setNextSearch(window.location.search);
+  }, []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -26,7 +31,8 @@ export default function LoginPage() {
         return;
       }
 
-      window.location.href = "/kitchen";
+      const params = new URLSearchParams(window.location.search);
+      window.location.href = safeNextPath(params.get("next"), "/kitchen");
     } catch {
       setBusy(false);
       setErr("تعذّر الاتصال. جرّب مرة تانية.");
@@ -77,7 +83,7 @@ export default function LoginPage() {
         </button>
         <p style={{ margin: 0 }}>
           معندكش حساب؟{" "}
-          <Link className="text-link" href="/register">
+          <Link className="text-link" href={`/register${nextSearch}`}>
             اعمل حساب جديد ←
           </Link>
           {" · "}

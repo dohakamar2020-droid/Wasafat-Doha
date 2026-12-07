@@ -13,6 +13,7 @@ import {
   uuid,
   primaryKey,
   numeric,
+  index,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -213,3 +214,33 @@ export const passwordResets = pgTable("password_resets", {
   usedAt: timestamp("used_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+// نظام الريلز: إعجاب وتعليق لكل مستخدم على المقطع — محفوظين في القاعدة وظاهرين للكل.
+export const reelLikes = pgTable(
+  "reel_likes",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    recipeSlug: text("recipe_slug").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.recipeSlug] }),
+    index("reel_likes_recipe_idx").on(t.recipeSlug),
+  ],
+);
+
+export const reelComments = pgTable(
+  "reel_comments",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    recipeSlug: text("recipe_slug").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("reel_comments_recipe_idx").on(t.recipeSlug)],
+);
